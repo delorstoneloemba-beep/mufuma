@@ -745,6 +745,7 @@
   /* ── Navigation ───────────────────────────────────────── */
   function goToView(v) {
     currentView = v;
+    $("#detail").classList.remove("open"); // petits écrans : la fiche ne reste pas ouverte par-dessus une autre vue
     $$(".sidebar button[data-view]").forEach((x) => x.classList.toggle("on", x.dataset.view === v));
     $$("[data-view-pane]").forEach((p) => p.classList.toggle("on", p.dataset.viewPane === v));
     if (v === "stats") renderStats();
@@ -1107,7 +1108,15 @@
         renderDetail();
         const lbl = byId(id) ? `Focus : ${fullName(byId(id))}` : "—";
         if (currentView !== "liens") $("#crumb").textContent = lbl;
-        if (window.innerWidth <= 960) $("#detail").classList.add("open");
+        if (window.innerWidth <= 960) {
+          const det = $("#detail"); det.classList.add("open");
+          // téléphone : le volet couvre le bas de l'arbre, on remonte la carte choisie dans la partie restée visible
+          const pz = currentView === "liens" ? orgPZ : treePZ;
+          const wr = container.parentElement.getBoundingClientRect(), dr = det.getBoundingClientRect();
+          if (dr.width >= wr.width * 0.9 && dr.top > wr.top && dr.top < wr.bottom) {
+            pz.centerOn(id); pz.st.y -= (wr.bottom - dr.top) / 2; pz.apply();
+          }
+        }
       });
       el.addEventListener("dblclick", () => { const id = el.dataset.id; if (byId(id)) { selectedId = id; currentView === "liens" ? renderOrganigramme() : renderTree(); toast(`Recentré sur ${fullName(byId(id))}`); } });
     });
@@ -1116,7 +1125,8 @@
   /* Zoom / déplacement — un seul mécanisme pour l'arbre et l'organigramme :
      boutons, molette (ancrée sous le curseur), glisser à la souris ou au doigt, pincement à deux doigts. */
   function makePanZoom(wrapSel, panSel, badgeSel) {
-    const wrap = $(wrapSel), panEl = $(panSel), st = { zoom: 1, x: 0, y: 0 };
+    const baseZoom = () => (window.innerWidth <= 640 ? 0.7 : 1); // téléphone : vue d'ensemble plus large au départ
+    const wrap = $(wrapSel), panEl = $(panSel), st = { zoom: baseZoom(), x: 0, y: 0 };
     function apply() {
       panEl.style.transform = `translate(${st.x}px,${st.y}px) scale(${st.zoom})`;
       $(badgeSel).textContent = Math.round(st.zoom * 100) + " %";
@@ -1163,7 +1173,8 @@
     wrap.addEventListener("pointerup", release);
     wrap.addEventListener("pointercancel", release);
     wrap.addEventListener("wheel", (e) => { e.preventDefault(); const p = local(e); zoomBy(e.deltaY < 0 ? 1.12 : 1 / 1.12, p.x, p.y); }, { passive: false });
-    return { st, apply, centerOn, zoomBy };
+    const reset = (id) => { st.zoom = baseZoom(); centerOn(id); };
+    return { st, apply, centerOn, zoomBy, reset };
   }
   const treePZ = makePanZoom("#canvasWrap", "#canvasPan", "#zoomBadge");
   const orgPZ = makePanZoom("#liensWrap", "#liensPan", "#lZoomBadge");
@@ -1171,10 +1182,10 @@
   const centerOnOrg = () => orgPZ.centerOn(selectedId);
   $("#zIn").addEventListener("click", () => treePZ.zoomBy(1.25));
   $("#zOut").addEventListener("click", () => treePZ.zoomBy(1 / 1.25));
-  $("#zReset").addEventListener("click", () => { treePZ.st.zoom = 1; centerOnSelected(); });
+  $("#zReset").addEventListener("click", () => treePZ.reset(selectedId));
   $("#lzIn").addEventListener("click", () => orgPZ.zoomBy(1.25));
   $("#lzOut").addEventListener("click", () => orgPZ.zoomBy(1 / 1.25));
-  $("#lzReset").addEventListener("click", () => { orgPZ.st.zoom = 1; centerOnOrg(); });
+  $("#lzReset").addEventListener("click", () => orgPZ.reset(selectedId));
   /* Contrôles de l'organigramme */
   $("#liensSelect").addEventListener("change", (e) => { selectedId = e.target.value; renderOrganigramme(); });
   $("#selAncDepth").addEventListener("change", renderOrganigramme);
@@ -1209,6 +1220,7 @@
         <span class="union-acts"><button type="button" data-uedit="${u.id}" title="Modifier l'union (dates, lieu, fin)">✎</button><button type="button" data-udel="${u.id}" title="Retirer l'union">×</button></span></div>`;
     };
     d.innerHTML = `
+      <button type="button" class="detail-close" id="btnCloseDetail" aria-label="Fermer la fiche" title="Fermer la fiche">×</button>
       <div class="big-av" style="background:linear-gradient(135deg,${sexCol},var(--vert-900))">${esc(initials(p))}</div>
       <h3>${esc(p.prenom)} ${esc(p.nom)}</h3>
       <div class="dates">${esc(datesLine(p))}${age ? ` · ${esc(age)}` : ""}${p.profession ? ` · ${esc(p.profession)}` : ""}</div>
@@ -1236,6 +1248,7 @@
       if (!confirm(`Retirer l'union entre ${fullName(p)} et ${fullName(unionOther(u, p.id))} ? Les personnes et leurs enfants sont conservés.`)) return;
       unions = unions.filter((x) => x.id !== u.id); saveAll(); renderPersons(); refresh(); toast("Union retirée.");
     }));
+    $("#btnCloseDetail").addEventListener("click", () => d.classList.remove("open"));
     $("#btnAddUnion").addEventListener("click", () => openUnionModal(p.id));
     $("#btnLiens").addEventListener("click", () => goToView("liens"));
     $("#btnCenter").addEventListener("click", () => { currentView === "liens" ? centerOnOrg() : centerOnSelected(); });

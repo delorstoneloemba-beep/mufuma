@@ -27,12 +27,19 @@ Application de généalogie **sans serveur** : ouvrez `index.html` en double-cli
 - 🔁 **GEDCOM** — import et export au format GEDCOM 5.5.1 (**Outils**), pour échanger avec les autres logiciels de généalogie : personnes, parenté, unions, dates, lieux, professions, notes. Les photos ne sont pas transportées ; seul l'encodage UTF-8 est lu.
 - 🔑 **Mots de passe** — enregistrés sous forme d'empreinte salée (PBKDF2-SHA-256), jamais en clair ; les comptes créés avec une version antérieure sont convertis à la première connexion. **Les données de l'arbre, elles, ne sont pas chiffrées** : toute personne ayant accès au navigateur peut les lire.
 - 📱 **Tactile** — déplacement au doigt et zoom par pincement dans l'arbre et l'organigramme.
+- 🖥 **Responsive** (`css/responsive.css`) — l'interface s'adapte à la largeur de l'écran :
+  - **téléphone (≤ 640 px)** : navigation en bas de l'écran, fiche de la personne en volet bas (bouton × pour fermer), formulaires et filtres sur une colonne, arbre ouvert à 70 % ;
+  - **tablette (641–960 px)** : barre latérale en icônes, fiche en tiroir à droite ;
+  - **bureau (961–1499 px)** : trois colonnes ;
+  - **grand écran (≥ 1500 px)** : panneaux latéraux élargis.
+  Les téléphones à l'horizontale (faible hauteur) ont une barre supérieure réduite.
 
 ## Architecture
 ```
 index.html          écran de lancement + connexion + structure app
 css/style.css       design system (vert forêt / or / crème), aucune ressource externe
 css/aero.css        couche Aero : verre dépoli, profondeur, reflets, animations
+css/responsive.css  adaptation aux écrans : téléphone, tablette, bureau, grand écran
 js/data.js          données de démonstration (28 personnes, 10 unions)
 js/dates.js         dates partielles / approximatives (logique pure, testée)
 js/gedcom.js        import / export GEDCOM 5.5.1 (logique pure, testée)

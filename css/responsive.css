@@ -1,0 +1,214 @@
+/* ═══════════════════════════════════════════════════════════════
+   MUFUMA — ADAPTATION AUX ÉCRANS
+   Chargée en dernier : complète style.css et aero.css sans les modifier.
+     ≥ 1500 px   grand écran      panneaux latéraux élargis
+     961–1499    bureau           mise en page d'origine (3 colonnes)
+     641–960     tablette         barre latérale en icônes, fiche en tiroir à droite
+     ≤ 640       téléphone        navigation en bas, fiche en volet bas, formulaires sur 1 colonne
+   ═══════════════════════════════════════════════════════════════ */
+:root{--nav-h:58px}
+
+/* Hauteurs « dynamiques » : tiennent compte des barres du navigateur mobile */
+@supports (height:100dvh){
+  .modal{max-height:88dvh}
+  .modal-person{max-height:88dvh}
+  .lb-figure{max-height:92dvh}
+  .lb-figure img{max-height:70dvh}
+}
+
+/* L'écran de connexion doit pouvoir défiler quand il dépasse la hauteur disponible */
+.auth{overflow-y:auto;overscroll-behavior:contain}
+
+/* Bouton de fermeture de la fiche : utile seulement quand elle recouvre l'arbre */
+.detail-close{display:none}
+
+/* ───────── Écrans tactiles ───────── */
+@media (hover:none){
+  .gcard-del{opacity:1}                       /* pas de survol au doigt : le bouton doit rester visible */
+  .node-card:hover{transform:none}
+}
+@media (pointer:coarse){
+  .union-acts button{width:36px;height:36px;font-size:15px}
+  .pill{padding:8px 13px;font-size:13px}
+  .grow-del,.gcard-del{width:34px;height:34px}
+  .seg button{padding:9px 13px}
+  .zoom-ctl button{width:46px;height:46px}
+}
+
+/* ───────── Grand écran ───────── */
+@media (min-width:1500px){
+  .body{grid-template-columns:224px 1fr 368px}
+  .view.pad{padding:28px 32px}
+  .grid-cards{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+  .gallery-grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+}
+@media (min-width:2000px){
+  .body{grid-template-columns:250px 1fr 420px}
+  .stat-grid,.panel{max-width:1500px}
+}
+
+/* ───────── Tablette et téléphone (≤ 960 px) ───────── */
+@media (max-width:960px){
+  /* Connexion : une colonne qui défile */
+  .auth{grid-template-rows:auto auto;align-content:start}
+  .auth-brand{gap:14px}
+  .brand-mid h2{margin:10px 0 8px}
+  .auth-side{padding:22px 16px 32px;align-items:flex-start}
+
+  /* Barre latérale en icônes : libellé masqué à l'œil mais conservé pour les lecteurs d'écran */
+  .sidebar{padding:12px 8px;align-items:stretch}
+  .sidebar button{justify-content:center;padding:12px 4px;font-size:18px}
+  .sidebar button span.bl{display:block;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .sidebar button .n{position:absolute;top:3px;right:3px;margin:0;font-size:10px;padding:1px 5px;line-height:1.4}
+  .sidebar .side-foot{display:none}
+
+  /* Fiche détail : tiroir à droite, sous la barre supérieure, avec bouton de fermeture */
+  .detail.open{top:60px;width:min(340px,88vw);z-index:15}
+  .detail-close{display:flex;position:sticky;top:0;z-index:3;margin:0 0 -38px auto;width:38px;height:38px;border-radius:50%;
+    border:1px solid var(--ligne-forte);background:var(--papier);color:var(--encre);font-size:22px;line-height:1;
+    align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:var(--ombre)}
+  .detail .big-av{margin-right:46px}
+
+  /* Barres d'outils : les éléments passent à la ligne proprement */
+  .toolbar{gap:8px 10px}
+  .toolbar > span[style*="flex:1"]{display:none}
+  .toolbar .seg{max-width:100%;overflow-x:auto;scrollbar-width:none}
+  .toolbar .seg::-webkit-scrollbar{display:none}
+  .toolbar .seg button{white-space:nowrap}
+  .legend{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:none;max-width:100%}
+  .legend::-webkit-scrollbar{display:none}
+  .liens-ctrls{width:100%}
+  .liens-ctrls select{max-width:none}
+  #liensSelect{flex:1 1 220px;min-width:0}
+}
+
+/* ───────── Téléphone (≤ 640 px) ───────── */
+@media (max-width:640px){
+  /* Connexion compacte */
+  .auth-brand{padding:20px 18px}
+  .brand-top img{width:44px;height:44px}
+  .brand-mid h2{font-size:24px;line-height:1.15}
+  .brand-mid p,.brand-foot{display:none}
+  .card-auth{padding:22px 18px 20px}
+
+  /* Barre supérieure */
+  .topbar{padding:0 12px;gap:10px}
+  .topbar .logo img{width:32px;height:32px}
+  .topbar .logo b{font-size:16px}
+
+  /* Navigation en bas de l'écran */
+  .body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+  .main{grid-row:1;grid-column:1}
+  .sidebar{grid-row:2;grid-column:1;flex-direction:row;gap:2px;overflow-x:auto;overflow-y:hidden;
+    padding:4px 4px calc(4px + env(safe-area-inset-bottom));min-height:var(--nav-h);
+    border-right:0;border-top:1px solid var(--ligne);scrollbar-width:none}
+  .sidebar::-webkit-scrollbar{display:none}
+  .sidebar button{flex:1 0 46px;width:auto;flex-direction:column;gap:1px;padding:5px 2px 4px;font-size:19px;line-height:1.2;border-radius:10px;min-height:48px}
+  /* libellé court sous l'icône (le texte complet reste lu par les lecteurs d'écran) */
+  .sidebar button span.bl{position:static;width:auto;height:auto;clip-path:none;overflow:visible;font-size:0;line-height:1}
+  .sidebar button span.bl::after{content:attr(data-short);font-size:9.5px;font-weight:600;letter-spacing:.01em}
+  .sidebar button .n{top:2px;right:calc(50% - 22px)}
+
+  /* Fiche détail : volet qui monte du bas, au-dessus de la navigation */
+  .detail.open{top:auto;left:0;right:0;width:auto;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom));max-height:62%;
+    border-left:0;border-top:1px solid var(--ligne);border-radius:18px 18px 0 0;padding:16px 16px 20px}
+
+  /* Contenus */
+  .toolbar{padding:10px 12px}
+  .toolbar h2{font-size:17px}
+  .toolbar .crumb{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+  .view.pad{padding:14px 12px}
+  .persons-scroll,.galerie-scroll{padding:2px 8px 16px 2px;margin-right:-4px}
+  .grid-cards{grid-template-columns:minmax(0,1fr)}
+  .gallery-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+  .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .stat{padding:14px}
+  .stat .big{font-size:28px}
+  .panel{padding:14px}
+  .bar-row{grid-template-columns:minmax(72px,38%) 1fr 28px;gap:8px;font-size:12.5px}
+  .bar-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .list-row{grid-template-columns:40px minmax(0,1fr) 20px;gap:10px;padding:9px 10px}
+  .grow{grid-template-columns:60px minmax(0,1fr) 34px;gap:10px;padding:8px 10px}
+  .grow-img{width:60px;height:46px}
+
+  /* Filtres : recherche sur toute la largeur, listes sur deux colonnes */
+  .filter-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .filter-search{grid-column:1/-1;min-width:0}
+  .filter-bar select{max-width:none;width:100%;min-width:0}
+  .filter-bar .btn-sm{grid-column:1/-1}
+
+  /* Organigramme : réglages sur deux colonnes */
+  .liens-ctrls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:center}
+  #liensSelect{grid-column:1/-1;width:100%}
+  .liens-ctrls label{display:flex;align-items:center;gap:6px;min-width:0}
+  .liens-ctrls label select{flex:1;min-width:0}
+  .liens-ctrls .btn{width:100%}
+
+  /* Fenêtres : pleine largeur, formulaires sur une colonne, boutons faciles à toucher */
+  .overlay{padding:10px;align-items:flex-end}
+  .modal{padding:20px 16px 16px;border-radius:18px;max-height:92vh}
+  .modal h3{font-size:20px;padding-right:40px}
+  .form-grid{grid-template-columns:minmax(0,1fr)}
+  .modal-actions{flex-direction:column-reverse;gap:8px}
+  .modal-actions .btn{width:100%}
+  .modal-avatar{text-align:center}
+  .avatar-view-box,.modal-person .avatar-view-box{width:120px;height:120px;font-size:38px}
+  .avatar-view-kv{grid-template-columns:96px minmax(0,1fr)}
+  .profile-menu{top:64px;right:8px;width:calc(100vw - 16px);padding:14px}
+  /* 16 px minimum : évite le zoom automatique d'iOS à la saisie */
+  .field input,.field select,.field textarea,.filter-search input,.filter-bar select,.liens-ctrls select,.lb-figure input[type=text]{font-size:16px}
+
+  /* Outils : boutons empilés */
+  [data-view-pane="outils"] .panel > div{flex-direction:column}
+  [data-view-pane="outils"] .panel .btn{width:100%}
+
+  /* Visionneuse */
+  .lightbox{padding:12px}
+  .lb-figure{max-width:100%;gap:10px}
+  .lb-figure img{max-width:100%;max-height:56vh}
+  .lb-nav{top:auto;bottom:calc(14px + env(safe-area-inset-bottom));transform:none;width:44px;height:44px;font-size:26px}
+  .lb-prev{left:14px}.lb-next{right:14px}
+  .lb-close{top:10px;right:10px}
+  .lb-meta{justify-content:center;padding-bottom:52px}
+  .lb-meta select{max-width:100%;flex:1 1 100%}
+
+  /* Zoom et messages */
+  .zoom-ctl{right:10px;bottom:10px;gap:5px}
+  .toasts{bottom:calc(var(--nav-h) + 14px + env(safe-area-inset-bottom));width:calc(100vw - 24px)}
+  .toast{max-width:100%;text-align:center}
+}
+@supports (height:100dvh){
+  @media (max-width:640px){ .modal{max-height:92dvh} .lb-figure img{max-height:56dvh} }
+}
+
+/* ───────── Très petits téléphones (≤ 360 px) ───────── */
+@media (max-width:360px){
+  .topbar .logo span{display:none}
+  .sidebar button{flex-basis:42px;font-size:17px}
+  .sidebar button span.bl::after{font-size:8.5px}
+  .gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .filter-bar,.liens-ctrls{grid-template-columns:minmax(0,1fr)}
+}
+
+/* ───────── Faible hauteur (téléphone à l'horizontale) ───────── */
+@media (max-height:480px){
+  .app{grid-template-rows:48px 1fr}
+  .topbar .logo img{width:30px;height:30px}
+  .topbar .logo span{display:none}
+  .detail.open{top:48px}
+  .profile-menu{top:52px;max-height:calc(100vh - 60px);overflow-y:auto}
+  .splash{gap:8px}
+  .splash-logo{width:84px;height:84px}
+  .sidebar{padding:6px}
+  .sidebar button{padding:8px 4px}
+  .zoom-ctl{flex-direction:row;align-items:center}
+  .modal{max-height:94vh}
+}
+@media (max-height:480px) and (max-width:640px){
+  .detail.open{top:auto;max-height:80%}
+}
+
+/* Impression : la navigation ne doit pas réapparaître */
+@media print{
+  .sidebar,.detail-close{display:none !important}
+}
