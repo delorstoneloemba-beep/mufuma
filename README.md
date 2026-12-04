@@ -10,6 +10,11 @@ Application de généalogie **sans serveur** : ouvrez `index.html` en double-cli
 3. Connectez-vous : bouton **« Accéder à la démo en 1 clic »** (compte `demo@racines.local` / `racines2026`) ou créez un compte local.
 4. Explorez l'arbre de démonstration (28 personnes, 5 générations, lignées Moreau / Perrin / Leroy…). Un nouveau compte local démarre avec un arbre vide (**Outils → Recharger la démo** pour y charger l'exemple).
 
+## Mise en ligne
+Le site est entièrement statique : il peut être servi tel quel par n'importe quel hébergeur de fichiers (GitHub Pages, Netlify, Cloudflare Pages…), sans étape de construction. Avec GitHub Pages : dépôt → **Settings → Pages → Deploy from a branch → `main` / racine**. Le fichier `.nojekyll` indique à GitHub de publier les fichiers sans transformation.
+
+Une fois en ligne, le site est accessible depuis n'importe quel appareil, mais **les données restent dans le navigateur de chaque visiteur** : rien n'est envoyé à l'hébergeur, et un arbre saisi sur un téléphone n'apparaît pas sur un ordinateur. Pour passer d'un appareil à l'autre : **Outils → Exporter (JSON)** puis **Importer (JSON)**.
+
 ## Fonctionnalités
 - 🌳 **Arbre interactif** — vue Clan (descendants) et vue Ancêtres, zoom **+/−/⌖ + molette** ancré au centre (badge % visible), déplacement à la souris, clic pour la fiche, double-clic pour recentrer.
 - 🧬 **Organigramme des liens** — diagramme centré sur une personne : ▲ origines (parents, grands-parents jusqu'à 4 générations) et ▼ descendances (enfants, petits-enfants jusqu'à 3 générations), conjoint, fratrie en pointillés. Sélecteur de personne, réglage des profondeurs, zoom **+/−/⌖ + molette**, **export SVG** et **impression**. Accessible via le menu *Organigramme*, l'onglet *Liens complets* ou le bouton de la fiche *« Organigramme des liens »*. Double-clic sur un nœud pour en faire la nouvelle personne centrale.
@@ -49,7 +54,7 @@ assets/logo.svg     logo arbre : couronne, tronc, branches, sol et racines + nœ
 ```
 - Technologies : **HTML + CSS + JavaScript vanilla**, scripts classiques (compatible `file://`), SVG pour l'arbre, `localStorage` pour la persistance.
 - Aucune CDN, police externe ou bibliothèque : tout fonctionne hors-ligne et sans serveur.
-- Même structure compatible avec un hébergement statique si souhaité plus tard (aucun backend à écrire).
+- Tous les chemins sont relatifs : le site fonctionne aussi bien en double-clic que depuis un hébergement statique, y compris dans un sous-dossier (aucun backend).
 
 ## Couche Aero (`css/aero.css`)
 - **Verre dépoli** : `backdrop-filter` sur barre supérieure, barre latérale, fiche détail, barre d'outils, cartes, panneaux, modales et menus — avec version **sombre** dédiée
