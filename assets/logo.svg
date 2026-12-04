@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Arbre généalogique">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2A5A4C"/>
+      <stop offset="1" stop-color="#10281F"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="38%" r="75%">
+      <stop offset="0" stop-color="#E9D9A8"/>
+      <stop offset="1" stop-color="#C9A86A"/>
+    </radialGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F4E7BC"/>
+      <stop offset="1" stop-color="#C9A86A"/>
+    </linearGradient>
+    <linearGradient id="trunkG" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#D8BE82"/>
+      <stop offset=".5" stop-color="#F0E0B0"/>
+      <stop offset="1" stop-color="#C9A86A"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Médaillon vert forêt (design & couleurs du site) : arbre doré dessus -->
+  <circle cx="100" cy="100" r="96" fill="url(#sky)" stroke="url(#halo)" stroke-width="3.5"/>
+  <circle cx="100" cy="100" r="86" fill="none" stroke="#E9D9A8" stroke-width="1" opacity=".35"/>
+  <circle cx="100" cy="100" r="78" fill="none" stroke="#E9D9A8" stroke-width="1" stroke-dasharray="2 5" opacity=".4"/>
+
+  <!-- Arbre : couronne arrondie du modèle (silhouette large, lobe central haut) -->
+  <g>
+    <!-- Branches principales (sous la couronne) -->
+    <path d="M100 148 C 96 128, 84 112, 66 102" fill="none" stroke="url(#leaf)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M100 148 C 104 128, 116 112, 134 102" fill="none" stroke="url(#leaf)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M100 148 C 100 130, 100 116, 100 104" fill="none" stroke="url(#leaf)" stroke-width="5.5" stroke-linecap="round"/>
+
+    <!-- Tronc épais, évasé à la base (comme le modèle) -->
+    <path d="M88 148 C 90 132, 91 120, 92 108 L 108 108 C 109 120, 110 132, 112 148 Z" fill="url(#trunkG)" stroke="#A98A52" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M80 148 L 88 148 L 88 150 L 120 150 L 112 148 Z" fill="url(#trunkG)"/>
+
+    <!-- Couronne : masse ronde et bosselée, plus large que haute -->
+    <path d="M100 26 C 111 26, 120 31, 124 39 C 136 37, 146 44, 146 55
+             C 156 58, 161 67, 157 76 C 165 81, 166 92, 159 99
+             C 160 108, 151 114, 141 112 C 135 119, 124 121, 116 116
+             C 108 121, 97 121, 90 115 C 81 121, 70 119, 64 112
+             C 54 115, 44 109, 45 99 C 37 92, 38 81, 46 76
+             C 41 67, 47 58, 57 55 C 57 44, 67 36, 79 38
+             C 83 31, 91 26, 100 26 Z"
+          fill="url(#leaf)" stroke="#A98A52" stroke-width="1.6" stroke-linejoin="round"/>
+
+    <!-- Contre-formes sombres entre tronc et branches (transparence du modèle) -->
+    <path d="M93 108 C 91 98, 89 90, 86 84 C 93 88, 98 96, 98 106 C 96 108, 94 108, 93 108 Z" fill="#16382F"/>
+    <path d="M107 108 C 109 98, 111 90, 114 84 C 107 88, 102 96, 102 106 C 104 108, 106 108, 107 108 Z" fill="#16382F"/>
+  </g>
+
+  <!-- Nœuds famille sur la couronne (style du site) — discrets -->
+  <g fill="#FFF8E6" stroke="#8A6A3B" stroke-width="1.2">
+    <circle cx="100" cy="42" r="5.2"/>
+    <circle cx="72" cy="62" r="4.6"/>
+    <circle cx="128" cy="62" r="4.6"/>
+  </g>
+  <g fill="#A98A52">
+    <circle cx="100" cy="42" r="1.7"/>
+    <circle cx="72" cy="62" r="1.4"/>
+    <circle cx="128" cy="62" r="1.4"/>
+  </g>
+
+  <!-- Sol + racines subtiles -->
+  <path d="M40 150 Q100 160 160 150" fill="none" stroke="#E9D9A8" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M94 152 C 90 158, 84 161, 77 162" fill="none" stroke="#E9D9A8" stroke-width="2" stroke-linecap="round" opacity=".9"/>
+  <path d="M106 152 C 110 158, 116 161, 123 162" fill="none" stroke="#E9D9A8" stroke-width="2" stroke-linecap="round" opacity=".9"/>
+  <path d="M40 176 Q100 186 160 176" fill="none" stroke="#C9A86A" stroke-width="1.2" opacity=".35"/>
+</svg>

@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mufuma — Racines &amp; Héritage</title>
+<meta name="description" content="Mufuma — Arbre généalogique 100% local, sans serveur. Tracez vos liens de famille, ascendants et descendants.">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/aero.css">
+</head>
+<body>
+
+<!-- ═══════════ 1. ÉCRAN DE LANCEMENT (splash) ═══════════ -->
+<section class="splash" id="splash" aria-label="Chargement">
+  <img class="splash-logo" src="assets/logo.svg" alt="Logo Mufuma — arbre généalogique">
+  <h1>Mufuma</h1>
+  <p>Racines &amp; Héritage</p>
+  <div class="splash-bar"><i></i></div>
+  <small>Chargement de vos souvenirs…</small>
+</section>
+
+<!-- ═══════════ 2. CONNEXION (auth pro) ═══════════ -->
+<section class="auth hide" id="auth">
+  <div class="auth-brand">
+    <div class="brand-top">
+      <img src="assets/logo.svg" alt="">
+      <div><strong>Mufuma</strong><span>Racines &amp; Héritage</span></div>
+    </div>
+    <div class="brand-mid">
+      <h2>Chaque famille a une <em>histoire</em>.<br>Tracez-la, génération après génération.</h2>
+      <p>Construisez votre arbre, explorez vos ascendants et vos descendants, retrouvez les liens qui vous unissent — tout reste sur votre appareil, sans serveur, sans inscription externe.</p>
+      <div class="brand-feats">
+        <div class="feat"><b>🌳 Arbre interactif</b><span>Clan complet, zoom, déplacement, focus sur chaque personne.</span></div>
+        <div class="feat"><b>🧬 Liens de famille</b><span>Parents, conjoints, enfants, frères et sœurs automatiquement déduits.</span></div>
+        <div class="feat"><b>🔒 100% local</b><span>Vos données ne quittent jamais cet ordinateur (navigateur).</span></div>
+        <div class="feat"><b>💾 Export &amp; import</b><span>Sauvegardez et partagez votre arbre en JSON.</span></div>
+      </div>
+    </div>
+    <div class="brand-foot"><span>Logo : un arbre, sa couronne, ses branches et ses racines.</span><span>v1.0 — hors-ligne</span></div>
+  </div>
+
+  <div class="auth-side">
+    <div class="card-auth">
+      <div class="mark"><img src="assets/logo.svg" alt=""><b>Espace privé</b></div>
+      <h3 id="authTitle">Bon retour</h3>
+      <p class="sub" id="authSub">Connectez-vous pour retrouver votre arbre familial.</p>
+
+      <div class="auth-msg" id="authMsg"></div>
+
+      <form id="formLogin" autocomplete="on">
+        <div class="field"><label for="email">Adresse e-mail</label>
+          <input id="email" type="email" placeholder="demo@racines.local" required autocomplete="email">
+        </div>
+        <div class="field"><label for="password">Mot de passe</label>
+          <input id="password" type="password" placeholder="••••••••" required autocomplete="current-password">
+          <div class="hint">Session mémorisée sur cet appareil uniquement.</div>
+        </div>
+        <button class="btn btn-or btn-block" type="submit">Se connecter →</button>
+      </form>
+
+      <form id="formRegister" class="hidden" autocomplete="on">
+        <div class="field"><label for="regName">Nom complet</label><input id="regName" type="text" placeholder="Votre nom" required></div>
+        <div class="field"><label for="regEmail">Adresse e-mail</label><input id="regEmail" type="email" placeholder="vous@exemple.fr" required></div>
+        <div class="field"><label for="regPass">Mot de passe (6 caractères min.)</label><input id="regPass" type="password" placeholder="••••••••" required minlength="6"></div>
+        <button class="btn btn-vert btn-block" type="submit">Créer mon espace local</button>
+      </form>
+
+      <div class="demo-box">
+        <b>✨ Compte de démonstration</b>
+        <p>Explorez immédiatement avec la famille Moreau, Perrin, Leroy… déjà chargée.</p>
+        <p><code>demo@racines.local</code> · <code>racines2026</code></p>
+        <button class="btn btn-ghost btn-block" type="button" id="btnDemo">Accéder à la démo en 1 clic</button>
+      </div>
+
+      <p class="auth-alt" id="authAlt">Première visite ?
+        <button type="button" id="toggleAuth">Créer un compte local</button></p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 3. APPLICATION ═══════════ -->
+<section class="app" id="app" aria-label="Application">
+  <header class="topbar">
+    <div class="logo">
+      <img src="assets/logo.svg" alt="">
+      <div><b>Mufuma</b><span>Racines &amp; Héritage</span></div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="user-chip" id="btnProfileMenu" title="Profil — photo, informations, déconnexion" aria-haspopup="menu"><span class="avatar" id="userAv" title="Cliquez pour changer la photo">?</span></button>
+      <button type="button" class="action-btn logout-btn" id="btnLogout" title="Menu profil et déconnexion" aria-label="Déconnexion">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Menu déroulant : zone Déconnexion (liste symbole + désignation) -->
+  <div class="profile-menu hidden" id="profileMenu" role="menu" aria-label="Menu profil et déconnexion">
+    <div class="pm-head">
+      <span class="pm-ava" id="menuAvatar" aria-hidden="true">?</span>
+      <div><b id="menuName">—</b><small id="menuEmail">—</small><small style="font-size:11.5px">Photo du profil</small></div>
+      <input type="file" id="fileAvatarMenu" accept="image/*" class="hidden">
+    </div>
+    <ul class="pm-list">
+      <li><button type="button" class="pm-item" id="btnViewProfile" title="Voir le profil">
+        <span class="pm-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></span>
+        <span class="pm-label">Voir le profil</span><span class="pm-arrow">›</span></button></li>
+      <li><button type="button" class="pm-item" id="btnEditProfile" title="Modifier mon profil">
+        <span class="pm-ico pm-ico-or"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></span>
+        <span class="pm-label">Modifier mon profil</span><span class="pm-arrow">›</span></button></li>
+      <li><button type="button" class="pm-item" id="btnThemeMenu" title="Changer de thème">
+        <span class="pm-ico" id="themeMenuIco"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
+        <span class="pm-label" id="themeMenuLabel">Mode sombre</span><span class="pm-arrow">›</span></button></li>
+      <li class="pm-sep" aria-hidden="true"></li>
+      <li><button type="button" class="pm-item pm-item-danger" id="btnLogoutNow" title="Se déconnecter">
+        <span class="pm-ico pm-ico-danger"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></span>
+        <span class="pm-label">Se déconnecter</span><span class="pm-arrow">›</span></button></li>
+    </ul>
+  </div>
+
+  <div class="body">
+    <aside class="sidebar">
+      <button data-view="arbre" class="on">🌳 <span class="bl">Arbre</span></button>
+      <button data-view="liens">🧬 <span class="bl">Organigramme</span></button>
+      <button data-view="personnes">👥 <span class="bl">Personnes</span> <span class="n" id="countPersons">0</span></button>
+      <button data-view="stats">📊 <span class="bl">Statistiques</span></button>
+      <button data-view="outils">🛠 <span class="bl">Outils</span></button>
+      <button id="btnAddPerson">➕ <span class="bl">Ajouter une personne</span></button>
+      <button data-view="galerie">🖼 <span class="bl">Galerie</span> <span class="n" id="countPhotos">0</span></button>
+      <div class="side-foot">Données stockées dans ce navigateur (localStorage).<br>Utilisez Export pour une sauvegarde fichier.</div>
+    </aside>
+
+    <main class="main">
+      <!-- Vue arbre -->
+      <div class="view on" data-view-pane="arbre">
+        <div class="toolbar">
+          <h2>Arbre familial</h2>
+          <span class="crumb" id="crumb">—</span>
+          <span style="flex:1"></span>
+          <div class="seg" role="tablist">
+            <button id="tabClan" class="on">Clan (descendants)</button>
+            <button id="tabAnc">Ascendants</button>
+            <button id="tabLiens" title="Ouvrir l'organigramme des liens">🧬 Liens complets</button>
+          </div>
+          <div class="legend">
+            <span><i style="background:#3A6EA5"></i>Homme</span>
+            <span><i style="background:#C46A63"></i>Femme</span>
+            <span><i style="background:#C9A86A"></i>Personne sélectionnée</span>
+            <span>Tirets = parents situés dans une autre lignée</span>
+            <span>Pointillés = adoption / accueil</span>
+            <span>♡ creux = union terminée</span>
+          </div>
+        </div>
+        <div class="canvas-wrap" id="canvasWrap">
+          <div class="canvas-pan" id="canvasPan"></div>
+          <div class="tree-empty hidden" id="treeEmpty"><span style="font-size:44px">🌱</span><b>Votre arbre est vide</b>
+            <p>Commencez par « ➕ Ajouter une personne », ou importez un fichier (JSON ou GEDCOM) depuis les Outils.</p></div>
+          <div class="zoom-ctl" id="zoomCtl">
+            <button type="button" id="zIn" title="Zoomer (ou molette)">+</button>
+            <span class="zoom-badge" id="zoomBadge">100 %</span>
+            <button type="button" id="zOut" title="Dézoomer (ou molette)">−</button>
+            <button type="button" id="zReset" title="Centrer sur la personne">⌖</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vue organigramme : origines + descendances d'une personne -->
+      <div class="view" data-view-pane="liens" id="paneLiens">
+        <div class="toolbar">
+          <h2>Organigramme des liens</h2>
+          <span class="crumb" id="liensCrumb">—</span>
+          <span style="flex:1"></span>
+          <div class="liens-ctrls">
+            <label for="liensSelect" class="sr">Personne centrale</label>
+            <select id="liensSelect" title="Personne centrale"></select>
+            <label style="font-size:12.5px;color:var(--gris)">Origines
+              <select id="selAncDepth" title="Générations d'ancêtres">
+                <option value="0">0</option><option value="1">1 (parents)</option>
+                <option value="2">2</option><option value="3" selected>3</option><option value="4">4</option>
+              </select>
+            </label>
+            <label style="font-size:12.5px;color:var(--gris)">Descendances
+              <select id="selDescDepth" title="Générations de descendances">
+                <option value="0">0</option><option value="1">1 (enfants)</option>
+                <option value="2" selected>2</option><option value="3">3</option>
+              </select>
+            </label>
+            <label class="chk"><input type="checkbox" id="chkFratrie" checked> Fratrie</label>
+            <button class="btn btn-ghost btn-sm" id="btnSaveSVG" title="Télécharger le diagramme en SVG">⬇ SVG</button>
+            <button class="btn btn-ghost btn-sm" id="btnPrintLiens" title="Imprimer l'organigramme">🖨 Imprimer</button>
+          </div>
+        </div>
+        <div class="legend" style="padding:8px 14px;background:var(--papier)">
+          <span><i style="background:#3A6EA5"></i>Homme</span>
+          <span><i style="background:#C46A63"></i>Femme</span>
+          <span><i style="background:#C9A86A"></i>Personne centrale</span>
+          <span>⬆ Haut = origines (ancêtres)</span><span>⬇ Bas = descendances (enfants, petits-enfants…)</span>
+          <span>Pointillés = fratrie</span>
+        </div>
+        <div class="canvas-wrap" id="liensWrap">
+          <div class="canvas-pan" id="liensPan"></div>
+          <div class="zoom-ctl" id="lZoomCtl">
+            <button type="button" id="lzIn" title="Zoomer (ou molette)">+</button>
+            <span class="zoom-badge" id="lZoomBadge">100 %</span>
+            <button type="button" id="lzOut" title="Dézoomer (ou molette)">−</button>
+            <button type="button" id="lzReset" title="Centrer sur la personne">⌖</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vue personnes -->
+      <div class="view pad personnes-view" data-view-pane="personnes">
+        <div class="toolbar" style="border:0;padding:0 0 14px">
+          <h2>Personnes</h2><span class="crumb" id="personsCrumb">—</span>
+          <span style="flex:1"></span>
+          <div class="seg" role="tablist" aria-label="Mode d'affichage">
+            <button type="button" id="viewCards" class="on" title="Affichage en cartes">▦ Cartes</button>
+            <button type="button" id="viewList" title="Affichage en liste">≡ Liste</button>
+          </div>
+        </div>
+
+        <!-- Barre de filtres -->
+        <div class="filter-bar">
+          <div class="filter-search">
+            <span aria-hidden="true">🔎</span>
+            <input id="personsSearch" type="search" placeholder="Rechercher un prénom, un nom, un lieu, une profession…" aria-label="Rechercher une personne">
+          </div>
+          <select id="fSexe" aria-label="Filtrer par sexe">
+            <option value="">Sexe : tous</option><option value="F">Sexe : Femme</option><option value="M">Sexe : Homme</option>
+          </select>
+          <select id="fStatut" aria-label="Filtrer par statut">
+            <option value="">Statut : tous</option><option value="vivant">Statut : vivants</option><option value="dec">Statut : décédés</option>
+          </select>
+          <select id="fGeneration" aria-label="Filtrer par génération"><option value="">Génération : toutes</option></select>
+          <select id="fLieu" aria-label="Filtrer par lieu de naissance"><option value="">Lieu de naissance : tous</option></select>
+          <select id="fTri" aria-label="Trier la liste">
+            <option value="az">Tri : A → Z</option><option value="za">Tri : Z → A</option>
+            <option value="naissance">Tri : naissance (ancien → récent)</option><option value="naissance-desc">Tri : naissance (récent → ancien)</option>
+          </select>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnResetFilters" title="Réinitialiser les filtres">↺ Réinitialiser</button>
+        </div>
+
+        <div class="persons-scroll" id="personsScroll">
+          <div class="grid-cards" id="personsGrid"></div>
+          <div class="list-rows hidden" id="personsList"></div>
+        </div>
+      </div>
+
+      <!-- Vue galerie : photos & images des proches -->
+      <div class="view pad galerie-view" data-view-pane="galerie">
+        <div class="toolbar" style="border:0;padding:0 0 14px">
+          <h2>Galerie</h2><span class="crumb" id="galerieCrumb">—</span>
+          <span style="flex:1"></span>
+          <div class="seg" role="tablist" aria-label="Mode d'affichage">
+            <button type="button" id="gViewCards" class="on" title="Affichage en cartes">▦ Cartes</button>
+            <button type="button" id="gViewList" title="Affichage en liste">≡ Liste</button>
+          </div>
+          <button type="button" class="btn btn-or btn-sm" id="btnAddPhoto">📷 Ajouter une photo</button>
+          <input type="file" id="filePhoto" accept="image/*" class="hidden" multiple>
+        </div>
+        <div class="filter-bar">
+          <select id="gPerson" aria-label="Filtrer par personne"><option value="">Personne : toutes</option></select>
+          <select id="gTri" aria-label="Trier la galerie">
+            <option value="recent">Tri : plus récentes</option>
+            <option value="ancien">Tri : plus anciennes</option>
+            <option value="az">Tri : légende A → Z</option>
+          </select>
+        </div>
+        <div class="galerie-scroll" id="galerieScroll">
+          <div class="gallery-grid" id="galleryGrid"></div>
+          <div class="gallery-rows hidden" id="galleryRows"></div>
+          <div class="gallery-empty hidden" id="galleryEmpty">
+            <span style="font-size:44px">🖼</span>
+            <b>Aucune image pour l'instant</b>
+            <p>Ajoutez les photos et images de vos proches : elles resteront sur cet appareil.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visionneuse plein écran -->
+      <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Visionneuse d'images">
+        <button type="button" class="lb-close" id="lbClose" aria-label="Fermer">×</button>
+        <button type="button" class="lb-nav lb-prev" id="lbPrev" aria-label="Image précédente">‹</button>
+        <button type="button" class="lb-nav lb-next" id="lbNext" aria-label="Image suivante">›</button>
+        <figure class="lb-figure">
+          <img id="lbImage" alt="">
+          <figcaption>
+            <input id="lbCaption" type="text" placeholder="Légende de la photo…" aria-label="Légende">
+            <div class="lb-meta">
+              <select id="lbPerson" aria-label="Personne liée"></select>
+              <span id="lbDate"></span>
+              <button type="button" class="btn btn-ghost btn-sm" id="lbDelete">🗑 Supprimer</button>
+            </div>
+          </figcaption>
+        </figure>
+      </div>
+
+      <!-- Vue stats -->
+      <div class="view pad" data-view-pane="stats">
+        <div class="stat-grid" id="statsGrid"></div>
+        <div class="panel"><h4>Répartition par génération</h4><div id="genBars"></div></div>
+        <div class="panel"><h4>Lieux de naissance les plus fréquents</h4><div id="placeBars"></div></div>
+        <div class="panel"><h4>Lignée la plus profonde</h4><div id="deepChain" style="font-size:14px;line-height:1.7"></div></div>
+      </div>
+
+      <!-- Vue outils -->
+      <div class="view pad" data-view-pane="outils">
+        <div class="panel">
+          <h4>👤 Mon profil</h4>
+          <p style="font-size:13.5px;color:var(--gris);line-height:1.5">La <b>photo de profil</b> et la <b>modification complète du profil</b> (nom, prénom, date/lieu de naissance…) sont dans le menu <b>en haut à droite</b> : cliquez sur votre avatar (zone « Déconnexion »).</p>
+        </div>
+        <div class="panel">
+          <h4>💾 Données &amp; sauvegarde</h4>
+          <p style="font-size:13.5px;color:var(--gris);margin-bottom:12px;line-height:1.5">Tout est local : vos ajouts sont enregistrés automatiquement dans ce navigateur. Exportez un fichier JSON pour archiver ou transférer votre arbre (personnes, unions et photos de la galerie).</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-vert" id="btnExport">⬇ Exporter (JSON)</button>
+            <label class="btn btn-ghost" for="fileImport" style="cursor:pointer">⬆ Importer (JSON)</label>
+            <input type="file" id="fileImport" accept="application/json,.json" class="hidden">
+            <button class="btn btn-ghost" id="btnSeed">↺ Recharger la démo</button>
+            <button class="btn btn-danger" id="btnWipe">🗑 Tout effacer</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h4>🔁 Échange avec d'autres logiciels (GEDCOM)</h4>
+          <p style="font-size:13.5px;color:var(--gris);margin-bottom:12px;line-height:1.5">Le format GEDCOM (<b>.ged</b>) est lu par la plupart des logiciels et sites de généalogie. Il transporte les personnes, les liens de parenté, les unions et les dates — pas les photos. L'import remplace l'arbre de ce compte.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-vert" id="btnExportGed">⬇ Exporter (GEDCOM)</button>
+            <label class="btn btn-ghost" for="fileImportGed" style="cursor:pointer">⬆ Importer (GEDCOM)</label>
+            <input type="file" id="fileImportGed" accept=".ged,.gedcom,text/plain" class="hidden">
+          </div>
+        </div>
+        <div class="panel">
+          <h4>🔐 Confidentialité</h4>
+          <p style="font-size:13.5px;color:var(--gris);line-height:1.6">Aucun serveur, aucun envoi réseau : le site fonctionne en ouvrant <b>index.html</b> directement dans le navigateur (double-clic). Les comptes servent à séparer vos espaces sur cette machine. Les mots de passe sont enregistrés sous forme d'empreinte (jamais en clair), mais <b>les données de l'arbre ne sont pas chiffrées</b> : toute personne ayant accès à ce navigateur peut les lire.</p>
+        </div>
+      </div>
+    </main>
+
+    <aside class="detail" id="detail"></aside>
+  </div>
+</section>
+
+<!-- ═══════════ 4. MODALE laisser-passer ═══════════ -->
+<div class="overlay" id="overlay">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3 id="modalTitle">Ajouter une personne</h3>
+    <p class="sub" id="modalSub">Renseignez les informations essentielles ; les liens (parents, conjoint) sont reliés automatiquement.</p>
+    <form id="formPerson">
+      <div class="form-grid">
+        <div class="field"><label for="fPrenom">Prénom *</label><input id="fPrenom" required placeholder="Ex. Marie"></div>
+        <div class="field"><label for="fNom">Nom *</label><input id="fNom" required placeholder="Ex. MOREAU"></div>
+        <div class="field"><label for="mSexe">Sexe</label><select id="mSexe"><option value="F">Femme</option><option value="M">Homme</option></select></div>
+        <div class="field"><label for="fProfession">Profession</label><input id="fProfession" placeholder="Ex. Enseignante"></div>
+        <div class="field"><label for="fNaissance">Date de naissance</label><input id="fNaissance" type="text" inputmode="text" autocomplete="off" placeholder="14/03/1882, 1882, vers 1880…">
+          <div class="hint">Date complète, mois/année ou année seule ; « vers », « avant », « après » acceptés.</div></div>
+        <div class="field"><label for="fDeces">Date de décès</label><input id="fDeces" type="text" inputmode="text" autocomplete="off" placeholder="02/11/1954, 1954, avant 1960…">
+          <label class="chk hint"><input type="checkbox" id="fDecede"> Personne décédée (date inconnue)</label></div>
+        <div class="field"><label for="fLieuN">Lieu de naissance</label><input id="fLieuN" placeholder="Ex. Lyon (69)"></div>
+        <div class="field"><label for="fLieuD">Lieu de décès</label><input id="fLieuD" placeholder="Ex. Lyon (69)"></div>
+        <div class="field"><label for="fPere">Père</label><select id="fPere"></select></div>
+        <div class="field"><label for="fMere">Mère</label><select id="fMere"></select></div>
+        <div class="field"><label for="fFiliation">Lien avec ces parents</label><select id="fFiliation"><option value="">Biologique</option><option value="adoptive">Adoption</option><option value="accueil">Accueil / tutelle</option></select></div>
+        <div class="field"><label for="fPartenaire">Ajouter un(e) conjoint(e)</label><select id="fPartenaire"></select>
+          <div class="hint">Les unions existantes (dates, fin, autres conjoints) se gèrent dans la fiche de la personne.</div></div>
+        <div class="field full"><label for="fBio">Note / anecdote</label><textarea id="fBio" rows="3" placeholder="Un souvenir, une profession, un détail…"></textarea></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="btnCancelModal">Annuler</button>
+        <button type="submit" class="btn btn-or">Enregistrer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modale : union (ajout / modification) -->
+<div class="overlay" id="overlayUnion">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="unionTitle">
+    <h3 id="unionTitle">Ajouter une union</h3>
+    <p class="sub" id="unionSub">—</p>
+    <form id="formUnion">
+      <div class="form-grid">
+        <div class="field full"><label for="unPartner">Conjoint(e)</label><select id="unPartner"></select></div>
+        <div class="field"><label for="unDate">Date de l'union</label><input id="unDate" type="text" autocomplete="off" placeholder="12/06/1905, 1905, vers 1900…"></div>
+        <div class="field"><label for="unLieu">Lieu de l'union</label><input id="unLieu" placeholder="Ex. Lyon (69)"></div>
+        <div class="field"><label for="unFin">Fin de l'union (séparation, divorce)</label><input id="unFin" type="text" autocomplete="off" placeholder="Laisser vide si en cours"></div>
+        <div class="field"><label>&nbsp;</label><label class="chk"><input type="checkbox" id="unTermine"> Union terminée (date inconnue)</label></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="btnCancelUnion">Annuler</button>
+        <button type="submit" class="btn btn-or">Enregistrer l'union</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Petite page : photo de profil + informations utilisateur -->
+<div class="overlay" id="overlayAvatarView">
+  <div class="modal modal-avatar" role="dialog" aria-modal="true" aria-labelledby="avatarViewTitle">
+    <button type="button" class="modal-close" id="avatarViewClose" aria-label="Fermer">×</button>
+    <div class="avatar-view-box" id="avatarViewBox"><span id="avatarViewInitials">?</span></div>
+    <h3 id="avatarViewTitle">—</h3>
+    <dl class="kv avatar-view-kv">
+      <dt>Prénom</dt><dd id="avPrenom">—</dd>
+      <dt>Nom</dt><dd id="avNom">—</dd>
+      <dt>E-mail</dt><dd id="avEmail">—</dd>
+      <dt>Naissance</dt><dd id="avBirth">—</dd>
+      <dt>Lieu de naissance</dt><dd id="avPlace">—</dd>
+      <dt>Profession</dt><dd id="avProf">—</dd>
+      <dt>À propos</dt><dd id="avBio">—</dd>
+    </dl>
+  </div>
+</div>
+
+<!-- Petite page : fiche d'une personne (photo + informations) -->
+<div class="overlay" id="overlayPersonView">
+  <div class="modal modal-avatar modal-person" role="dialog" aria-modal="true" aria-labelledby="pvTitle">
+    <button type="button" class="modal-close" id="pvClose" aria-label="Fermer">×</button>
+    <div class="avatar-view-box" id="pvBox"><span id="pvInitials">?</span></div>
+    <h3 id="pvTitle">—</h3>
+    <p class="sub" id="pvSub">—</p>
+    <dl class="kv avatar-view-kv">
+      <dt>Prénom</dt><dd id="pvPrenom">—</dd>
+      <dt>Nom</dt><dd id="pvNom">—</dd>
+      <dt>Naissance</dt><dd id="pvBirth">—</dd>
+      <dt>Lieu de naissance</dt><dd id="pvPlace">—</dd>
+      <dt>Décès</dt><dd id="pvDeath">—</dd>
+      <dt>Profession</dt><dd id="pvProf">—</dd>
+      <dt>Parents</dt><dd id="pvParents">—</dd>
+      <dt>Conjoint(e)</dt><dd id="pvPartner">—</dd>
+      <dt>Enfants</dt><dd id="pvKids">—</dd>
+      <dt>Frères &amp; sœurs</dt><dd id="pvSibs">—</dd>
+      <dt>À propos</dt><dd id="pvBio">—</dd>
+    </dl>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-vert btn-sm" id="pvGotoTree">🌳 Voir dans l'arbre</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="pvGotoGallery">🖼 Photos (<span id="pvPhotoCount">0</span>)</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modale : voir le profil (consultation) -->
+<div class="overlay" id="overlayProfileView">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="profileViewTitle">
+    <button type="button" class="modal-close" id="btnCloseProfileViewX" aria-label="Fermer">×</button>
+    <h3 id="profileViewTitle">Mon profil</h3>
+    <p class="sub">Vos informations personnelles — stockées localement.</p>
+    <div class="profile-row" style="margin-bottom:14px">
+      <button type="button" class="profile-preview" id="viewAvatar" title="Cliquez pour changer la photo" aria-label="Changer la photo">?</button>
+      <div style="flex:1;min-width:200px">
+        <b id="viewName" style="font-family:var(--serif);font-size:19px;display:block">—</b>
+        <div id="viewEmail" style="color:var(--gris);font-size:13.5px">—</div>
+        <div id="viewMeta" style="color:var(--gris);font-size:13px;margin-top:4px">—</div>
+      </div>
+    </div>
+    <dl class="kv">
+      <dt>Prénom</dt><dd id="vPrenom">—</dd>
+      <dt>Nom</dt><dd id="vNom">—</dd>
+      <dt>Naissance</dt><dd id="vBirth">—</dd>
+      <dt>Lieu de naissance</dt><dd id="vBirthPlace">—</dd>
+      <dt>Profession</dt><dd id="vProfession">—</dd>
+      <dt>À propos</dt><dd id="vBio">—</dd>
+    </dl>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-ghost btn-sm" id="btnViewChangeAvatar">📷 Changer la photo</button>
+      <button type="button" class="btn btn-danger btn-sm" id="btnViewRemoveAvatar">🗑 Retirer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modale : modifier mon profil (utilisateur) -->
+<div class="overlay" id="overlayProfile">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+    <h3 id="profileTitle">Modifier mon profil</h3>
+    <p class="sub">Nom, prénom, date de naissance et autres informations — stockés localement.</p>
+    <form id="formProfile">
+      <div class="form-grid">
+        <div class="field"><label for="uPrenom">Prénom</label><input id="uPrenom" placeholder="Ex. Marie"></div>
+        <div class="field"><label for="uNom">Nom</label><input id="uNom" placeholder="Ex. MOREAU"></div>
+        <div class="field"><label for="uEmail">Adresse e-mail</label><input id="uEmail" type="email" placeholder="vous@exemple.fr"></div>
+        <div class="field"><label for="uBirth">Date de naissance</label><input id="uBirth" type="date"></div>
+        <div class="field"><label for="uBirthPlace">Lieu de naissance</label><input id="uBirthPlace" placeholder="Ex. Lyon (69)"></div>
+        <div class="field"><label for="uProfession">Profession</label><input id="uProfession" placeholder="Ex. Enseignante"></div>
+        <div class="field"><label for="uPass">Nouveau mot de passe (optionnel)</label><input id="uPass" type="password" placeholder="Laisser vide pour garder l'ancien" minlength="6"></div>
+        <div class="field full"><label for="uBio">À propos</label><textarea id="uBio" rows="2" placeholder="Quelques mots sur vous…"></textarea></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="btnCancelProfile">Annuler</button>
+        <button type="submit" class="btn btn-or">Enregistrer le profil</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script src="js/data.js"></script>
+<script src="js/dates.js"></script>
+<script src="js/gedcom.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
